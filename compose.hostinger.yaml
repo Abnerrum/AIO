@@ -1,0 +1,16 @@
+services:
+  aio:
+    build:
+      context: "https://github.com/Abnerrum/AIO.git#deploy-linux:IA/assistente-web"
+      dockerfile: Dockerfile.hostinger
+    restart: unless-stopped
+    environment:
+      AIO_DATA_DIR: "/data"
+      AIO_ADMIN_PASSWORD: "${AIO_ADMIN_PASSWORD:?Configure AIO_ADMIN_PASSWORD}"
+      AIO_VAULT_KEY: "${AIO_VAULT_KEY:?Configure AIO_VAULT_KEY}"
+    ports:
+      - "127.0.0.1:5050:5050"
+    volumes:
+      - aio_data:/data
+volumes:
+  aio_data: {}
