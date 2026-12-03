@@ -1192,7 +1192,16 @@ def _executar(
 app = Flask(__name__, static_folder=None)
 app.config.update(MAX_CONTENT_LENGTH=60 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SAMESITE="Strict", PERMANENT_SESSION_LIFETIME=30 * 24 * 3600)
+# Provisionamento administrativo no servidor, sem permitir cadastro publico.
+_senha_inicial = os.environ.pop("AIO_ADMIN_PASSWORD", "")
+if _senha_inicial and not senha_definida():
+    if len(_senha_inicial) < 16:
+        raise RuntimeError("AIO_ADMIN_PASSWORD deve ter pelo menos 16 caracteres.")
+    definir_senha(_senha_inicial)
+del _senha_inicial
 app.secret_key = segredo_sessao()
+if os.environ.get("AIO_HTTPS") == "1":
+    app.config["SESSION_COOKIE_SECURE"] = True
 
 
 def _local() -> bool:
@@ -1239,7 +1248,7 @@ def primeiro_acesso():
     if senha_definida():
         return redirect("/login")
     if not _local():
-        return "Crie a senha no proprio PC: abra http://localhost:%d" % PORTA, 403
+        return "Acesso inicial protegido. O administrador deve configurar AIO_ADMIN_PASSWORD no servidor e reiniciar o AIO.", 403
     erro = ""
     if request.method == "POST":
         senha, repetir = request.form.get("senha", ""), request.form.get("repetir", "")
