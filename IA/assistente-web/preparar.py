@@ -21,28 +21,46 @@ def verificar_dependencia(modulo: str, pacote: str, versao: str):
         importlib.import_module(modulo)
 
 
-def preparar():
-    requisitos = (ROOT / "requirements.txt").read_text().splitlines()
-    faltando = []
-    versoes = {}
-    for linha in requisitos:
+def _requisitos_ativos():
+    for linha in (ROOT / "requirements.txt").read_text().splitlines():
         linha = linha.strip()
         if not linha or linha.startswith("#"):
             continue
-        nome, esperado = linha.split("==", 1)
+        requisito, separador, marcador = linha.partition(";")
+        if separador:
+            marcador = marcador.strip()
+            windows = sys.platform == "win32"
+            if marcador == 'platform_system == "Windows"' and not windows:
+                continue
+            if marcador == 'platform_system != "Windows"' and windows:
+                continue
+            if marcador not in (
+                'platform_system == "Windows"',
+                'platform_system != "Windows"',
+            ):
+                raise ValueError(f"Marcador de dependência não suportado: {marcador}")
+        nome, esperado = requisito.strip().split("==", 1)
+        yield nome, esperado.strip()
+
+
+def preparar():
+    faltando = []
+    versoes = {}
+    for nome, esperado in _requisitos_ativos():
         versoes[nome] = esperado
         try:
             instalado = version(nome)
         except PackageNotFoundError:
             instalado = None
         if instalado != esperado:
-            faltando.append(linha)
+            faltando.append(f"{nome}=={esperado}")
     if faltando:
         print("Primeira configuracao ou dependencias alteradas: instalando...", flush=True)
         subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
                         "-r", str(ROOT / "requirements.txt")], check=True)
     verificar_dependencia("cryptography.exceptions", "cryptography", versoes["cryptography"])
-    verificar_dependencia("pywintypes", "pywin32", versoes["pywin32"])
+    if "pywin32" in versoes:
+        verificar_dependencia("pywintypes", "pywin32", versoes["pywin32"])
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         chromium = Path(pw.chromium.executable_path)

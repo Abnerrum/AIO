@@ -1,0 +1,18 @@
+services:
+  aio:
+    build:
+      context: .
+      dockerfile: IA/assistente-web/Dockerfile
+    restart: unless-stopped
+    init: true
+    ports:
+      - "5050:5050"
+    environment:
+      AIO_DATA_DIR: /data
+      CLAUDE_CONFIG_DIR: /data/claude
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - aio-data:/data
+
+volumes:
+  aio-data:

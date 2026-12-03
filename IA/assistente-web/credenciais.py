@@ -7,7 +7,7 @@ por arquivos do projeto ou pelo historico.
 
 import json
 
-import keyring
+from cofre import keyring
 
 SERVICO = "assistente-web:"
 

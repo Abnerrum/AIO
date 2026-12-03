@@ -10,6 +10,14 @@ Automacao local em Python com comandos JSON copiados do **site do ChatGPT**, sem
 4. Para testar o sistema demonstrativo, abra tambem **DEMO.bat**.
 5. Cole os comandos de EXEMPLOS_JSON.md no terminal do assistente.
 
+## Hospedagem Docker em VPS Linux
+
+O repositório inclui um `docker-compose.yml` na raiz para o Docker Manager da Hostinger. Importe a URL do repositório e implante o projeto; o painel Flask escuta na porta 5050 e os dados persistentes ficam no volume Docker `aio-data`. O cofre usado em Linux criptografa credenciais localmente; mantenha o volume e os backups do VPS protegidos.
+
+Depois de iniciar o container, configure a autenticação do Claude Code no próprio servidor (`claude auth login`) e crie a senha administrativa na primeira abertura do painel. Não publique arquivos `.env`, chaves ou credenciais no GitHub.
+
+Esta configuração disponibiliza o painel web e o backend, mas não instala nem conecta a extensão Claude in Chrome do computador local ao navegador do VPS. A automação que depende dessa extensão precisa ser configurada separadamente no servidor antes de ser considerada operacional.
+
 Nao copie ambientes venv de outro computador. O instalador cria um ambiente novo dentro da pasta do projeto. Dados de conversas, anexos, relatorios, sessoes e configuracoes sao mantidos localmente fora da pasta do projeto (no Windows, em `%LOCALAPPDATA%\AssistenteNucleo\AIO`) para evitar bloqueios do OneDrive. Na primeira abertura, o AIO copia os dados antigos para esse local e mantem a copia original intacta. Nenhuma chave de API e necessaria.
 
 ## ChatGPT

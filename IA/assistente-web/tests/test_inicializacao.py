@@ -13,6 +13,17 @@ sys.path.insert(0, str(ROOT))
 import preparar
 
 class InicializacaoTest(unittest.TestCase):
+    def test_requisitos_condicionais_selecionam_pacotes_por_sistema(self):
+        with patch.object(preparar.sys, 'platform', 'linux'):
+            linux = dict(preparar._requisitos_ativos())
+        with patch.object(preparar.sys, 'platform', 'win32'):
+            windows = dict(preparar._requisitos_ativos())
+
+        self.assertIn('gunicorn', linux)
+        self.assertNotIn('pywin32', linux)
+        self.assertIn('pywin32', windows)
+        self.assertNotIn('gunicorn', windows)
+
     def test_ambiente_pronto_nao_executa_instaladores(self):
         with tempfile.TemporaryDirectory() as temp:
             chromium = Path(temp) / 'chrome'
@@ -20,7 +31,7 @@ class InicializacaoTest(unittest.TestCase):
             navegador = types.SimpleNamespace(chromium=types.SimpleNamespace(executable_path=str(chromium)))
             api = types.ModuleType('playwright.sync_api')
             api.sync_playwright = lambda: contextlib.nullcontext(navegador)
-            versoes = dict(l.split('==') for l in (ROOT/'requirements.txt').read_text().splitlines() if l.strip())
+            versoes = dict(preparar._requisitos_ativos())
             with (
                 patch.dict(sys.modules, {'playwright': types.ModuleType('playwright'), 'playwright.sync_api': api}),
                 patch.object(preparar, 'version', side_effect=versoes.__getitem__),

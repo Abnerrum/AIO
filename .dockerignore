@@ -1,0 +1,17 @@
+.git
+.github
+**/venv*/
+**/__pycache__/
+**/.pytest_cache/
+**/.claude/settings.json
+**/*.db*
+**/*.log
+**/anexos/
+**/painel_dados/
+**/relatorios/
+**/sessoes/
+**/.env
+**/*.pem
+**/*.key
+**/.chave-cofre
+**/cofre.enc

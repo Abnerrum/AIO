@@ -16,3 +16,10 @@ IA/assistente-web/sessoes/
 
 # Local logs
 IA/assistente-web/*.log
+
+# Local deployment secrets
+.env
+*.pem
+*.key
+IA/assistente-web/.chave-cofre
+IA/assistente-web/cofre.enc

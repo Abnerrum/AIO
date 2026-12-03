@@ -30,7 +30,7 @@ import unicodedata
 import zipfile
 from datetime import datetime
 
-import keyring
+from cofre import keyring
 from flask import Flask, Response, abort, jsonify, redirect, request, send_from_directory, session
 from dados_local import diretorio_dados, migrar_dados_legados
 

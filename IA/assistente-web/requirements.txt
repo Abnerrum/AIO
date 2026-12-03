@@ -8,4 +8,5 @@ cryptography==50.0.2
 faster-whisper==1.2.1
 av==15.1.0
 claude-agent-sdk==0.2.167
-pywin32==312
+pywin32==312; platform_system == "Windows"
+gunicorn==23.0.0; platform_system != "Windows"
