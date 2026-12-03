@@ -11,6 +11,8 @@ services:
       AIO_DATA_DIR: /data
       CLAUDE_CONFIG_DIR: /data/claude
       PYTHONUNBUFFERED: "1"
+      AIO_ADMIN_PASSWORD: "${AIO_ADMIN_PASSWORD:-}"
+      AIO_HTTPS: "${AIO_HTTPS:-0}"
     volumes:
       - aio-data:/data
 
