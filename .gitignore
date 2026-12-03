@@ -1,0 +1,18 @@
+# Local Python environments and caches
+IA/.pytest_cache/
+IA/assistente-web/venv*/
+IA/assistente-web/**/__pycache__/
+IA/assistente-web/**/.pytest_cache/
+
+# Local Claude permissions and paths
+IA/assistente-web/.claude/settings.json
+
+# Local user data and generated records
+IA/assistente-web/*.db*
+IA/assistente-web/anexos/
+IA/assistente-web/painel_dados/
+IA/assistente-web/relatorios/
+IA/assistente-web/sessoes/
+
+# Local logs
+IA/assistente-web/*.log

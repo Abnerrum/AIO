@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIO</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/estatico/aio-cerebro.png" type="image/png">
+<link rel="stylesheet" href="/estatico/painel.css">
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <div class="marca">
+      <button class="botao-lateral" id="abrir-lateral" type="button" aria-label="Mostrar pastas e conversas">☰</button>
+      <img class="marca-icone" src="/estatico/aio-cerebro.png" alt="Cérebro tecnológico: inteligência, aprendizado e capacidade de análise">
+      <div>
+        <h1>AIO</h1>
+        <span class="marca-legenda">Inteligência do Grupo Núcleo</span>
+      </div>
+    </div>
+    <div class="agente-atual">
+      <label class="seletor-agente" for="agente">
+        <span>Departamento</span>
+        <select id="agente" aria-label="Escolher agente por departamento"></select>
+      </label>
+      <span class="agente-descricao" id="agente-descricao">Seu assistente especializado</span>
+      <span class="perfil-acesso" id="perfil-acesso" hidden></span>
+      <button class="pasta-atual" id="pasta-atual" type="button" title="Conversa guardada nesta pasta" hidden></button>
+    </div>
+    <div class="acoes-topo">
+      <div class="uso-grupo">
+        <span class="indicador-online" aria-hidden="true"></span>
+        <span class="uso-claude" id="uso-claude" title="Limite diário de mensagens; o consumo de créditos depende do tamanho das conversas."></span>
+      </div>
+      <button class="botao-leve" id="trava-claude" type="button" aria-label="Alterar limite diário"></button>
+      <button class="botao-leve" id="alternar-tema" type="button"></button>
+      <button class="botao-leve" id="pastas" type="button">Pastas</button>
+      <button class="botao-leve" id="conhecimentos" type="button">Conhecimentos</button>
+      <details class="menu-mais">
+        <summary class="botao-leve">Mais ▾</summary>
+        <div class="menu-mais-lista">
+          <button class="botao-leve" id="mini-agentes" type="button">Mini-agentes</button>
+          <button class="botao-leve" id="importar-conversas" type="button">Importar conversas do Claude</button>
+          <button class="botao-leve" id="compartilhamentos" type="button">Links públicos</button>
+          <button class="botao-leve" id="acesso-rh" type="button">Configurar acesso RH</button>
+          <button class="botao-leve" id="conta-claude-rh" type="button">Conta Claude RH</button>
+          <form method="post" action="/sair"><button class="botao-leve" type="submit">Sair</button></form>
+        </div>
+      </details>
+      <button class="botao-leve botao-nova" id="nova" type="button">Nova conversa</button>
+    </div>
+  </header>
+
+  <aside class="lateral" id="lateral" aria-label="Pastas e conversas">
+    <button class="lateral-acao" id="lateral-nova-conversa" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Nova conversa</span>
+    </button>
+    <button class="lateral-acao" id="lateral-nova-pasta" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></svg>
+      <span>Nova pasta</span>
+    </button>
+    <section class="lateral-secao">
+      <button class="lateral-titulo" type="button" data-secao="lateral-pastas" aria-expanded="true">Pastas <span aria-hidden="true">▾</span></button>
+      <div id="lateral-pastas"></div>
+    </section>
+    <section class="lateral-secao">
+      <button class="lateral-titulo" type="button" data-secao="lateral-conversas" aria-expanded="true">Conversas <span aria-hidden="true">▾</span></button>
+      <div id="lateral-conversas"></div>
+    </section>
+  </aside>
+  <div class="lateral-fundo" id="lateral-fundo"></div>
+
+  <main class="conversa" id="conversa"></main>
+
+  <dialog class="modal-conhecimentos modal-mini-agentes" id="modal-mini-agentes">
+    <div class="modal-cabecalho">
+      <div>
+        <h2>Mini-agentes por tarefa</h2>
+        <p>A AIO encaminha tarefas automaticamente quando a especialidade combina. Eles usam Haiku e têm limite de 4 turnos; perguntas simples usam Haiku sem delegação.</p>
+      </div>
+      <button class="botao-leve" id="fechar-mini-agentes" type="button">Fechar</button>
+    </div>
+    <div class="mini-agentes-conteudo">
+      <section>
+        <div class="mini-agentes-lista-cabecalho">
+          <strong>Especialistas disponíveis</strong>
+          <button class="botao-leve" id="novo-mini-agente" type="button">Criar mini-agente</button>
+        </div>
+        <div id="lista-mini-agentes" class="lista-mini-agentes"></div>
+      </section>
+      <form id="form-mini-agente" class="form-mini-agente">
+        <input id="mini-agente-id" type="hidden">
+        <strong id="mini-agente-titulo">Novo mini-agente</strong>
+        <label>Nome<input id="mini-agente-nome" minlength="2" maxlength="40" required placeholder="Ex.: Conferência de notas"></label>
+        <label>Especialidade e quando usar<textarea id="mini-agente-descricao" rows="2" minlength="5" maxlength="220" required placeholder="Descreva em que tipo de tarefa ele ajuda."></textarea></label>
+        <label>Instruções<textarea id="mini-agente-prompt" rows="5" minlength="20" maxlength="1800" required placeholder="Explique como deve executar essa tarefa (mínimo 20 caracteres)."></textarea></label>
+        <small class="mini-agente-economia">Modelo Haiku · até 4 turnos por tarefa · o uso real varia conforme a tarefa e o contexto.</small>
+        <div class="modal-rodape">
+          <span class="status" id="status-mini-agentes"></span>
+          <button class="botao-principal" id="salvar-mini-agente" type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal-conhecimentos" id="modal-importar-claude">
+    <div class="modal-cabecalho">
+      <div>
+        <h2>Importar conversas do Claude</h2>
+        <p>Selecione um ZIP de conversas ou de memórias do Claude. ZIPs separados da exportação podem ser selecionados juntos. Projetos, conversas e arquivos Markdown de memória serão organizados em pastas e departamentos; ZIPs sem dados reconhecidos serão informados como inválidos. Para um manifesto JSON, abra-o para ver os links, baixe os ZIPs no navegador e selecione-os juntos. A AIO não abre links automaticamente, pois podem ser de uso único.</p>
+      </div>
+      <button class="botao-leve" id="fechar-importar-claude" type="button">Fechar</button>
+    </div>
+    <div class="modal-rodape">
+      <span class="status" id="status-importar-claude" role="status" aria-live="polite"></span>
+      <button class="botao-leve" id="escolher-manifesto-claude" type="button">Abrir manifesto JSON</button>
+      <button class="botao-principal" id="escolher-zips-claude" type="button">Selecionar ZIPs baixados</button>
+    </div>
+    <section class="downloads-manifesto" id="downloads-manifesto" hidden aria-live="polite">
+      <strong>Baixar as partes pelo navegador</strong>
+      <p>Abra cada link para baixar o ZIP. Quando terminar, selecione todos os arquivos ZIP juntos no botão acima.</p>
+      <div id="links-manifesto"></div>
+    </section>
+    <input type="file" id="arquivo-manifesto-claude" accept=".json,application/json" hidden>
+    <input type="file" id="arquivos-zips-claude" accept=".zip,application/zip" multiple hidden>
+  </dialog>
+
+  <dialog class="modal-conhecimentos modal-mini-agentes" id="modal-pastas">
+    <div class="modal-cabecalho">
+      <div>
+        <h2>Pastas</h2>
+        <p>Organize conversas e arquivos deste departamento. Numa conversa guardada em pasta, o Claude enxerga os arquivos da pasta.</p>
+      </div>
+      <button class="botao-leve" id="fechar-pastas" type="button">Fechar</button>
+    </div>
+    <div class="mini-agentes-conteudo pastas-conteudo">
+      <section>
+        <form id="form-nova-pasta" class="nova-pasta">
+          <input id="nome-nova-pasta" maxlength="60" required placeholder="Nome da nova pasta">
+          <button class="botao-leve botao-nova" type="submit">Criar</button>
+        </form>
+        <div id="lista-pastas" class="lista-mini-agentes"></div>
+      </section>
+      <section id="detalhe-pasta" class="detalhe-pasta"></section>
+    </div>
+    <span class="status" id="status-pastas"></span>
+    <input type="file" id="arquivo-pasta" multiple hidden>
+  </dialog>
+
+  <dialog class="modal-conhecimentos" id="modal-conhecimentos">
+    <div class="modal-cabecalho">
+      <div>
+        <h2>Conhecimentos ensinados</h2>
+        <p>Memória local dos processos que você ensinar. Claude recebe só os trechos relacionados para poupar tokens.</p>
+      </div>
+      <button class="botao-leve" id="fechar-conhecimentos" type="button">Fechar</button>
+    </div>
+    <textarea id="texto-conhecimentos" aria-label="Conteúdo dos conhecimentos ensinados" spellcheck="false"></textarea>
+    <div class="modal-rodape">
+      <span class="status" id="status-conhecimentos"></span>
+      <button class="botao-principal" id="salvar-conhecimentos" type="button">Salvar conhecimentos</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal-conhecimentos modal-acesso-rh" id="modal-acesso-rh">
+    <div class="modal-cabecalho">
+      <div>
+        <h2>Acesso exclusivo ao RH</h2>
+        <p>Crie um login separado. Essa conta poderá usar somente o agente de Recursos Humanos.</p>
+      </div>
+      <button class="botao-leve" id="fechar-acesso-rh" type="button">Fechar</button>
+    </div>
+    <div class="campos-acesso-rh">
+      <label>Login do RH<input id="usuario-rh" autocomplete="username" minlength="3" maxlength="128" required></label>
+      <label>Senha nova<input id="senha-rh" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required></label>
+      <label>Repita a senha<input id="repetir-senha-rh" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required></label>
+    </div>
+    <div class="modal-rodape">
+      <span class="status" id="status-acesso-rh"></span>
+      <button class="botao-principal" id="salvar-acesso-rh" type="button">Salvar acesso</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal-conhecimentos modal-acesso-rh" id="modal-claude-rh">
+    <div class="modal-cabecalho">
+      <div>
+        <h2>Conta Claude do RH</h2>
+        <p>O agente de Recursos Humanos usará uma conta Claude separada, sem alterar a conta dos outros departamentos.</p>
+      </div>
+      <button class="botao-leve" id="fechar-claude-rh" type="button">Fechar</button>
+    </div>
+    <div class="informacao-conta-rh">
+      <strong>selecao@gruponucleoservice.com.br</strong>
+      <span id="status-claude-rh">Verificando conexão...</span>
+      <p>O login oficial será aberto em uma nova janela neste computador. Conclua a autenticação no site da Anthropic. Não digite a senha do Claude neste painel.</p>
+    </div>
+    <div class="modal-rodape">
+      <span class="status" id="status-login-claude-rh"></span>
+      <button class="botao-leve" id="verificar-claude-rh" type="button">Verificar conexão</button>
+      <button class="botao-principal" id="login-claude-rh" type="button">Entrar na conta Claude</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal-conhecimentos" id="modal-compartilhamentos">
+    <div class="modal-cabecalho">
+      <div>
+        <h2>Relatórios compartilhados</h2>
+        <p>Qualquer pessoa com um link ativo pode ver aquele relatório. Os links permanecem ativos até serem revogados. Não compartilhe dados confidenciais.</p>
+      </div>
+      <button class="botao-leve" id="fechar-compartilhamentos" type="button">Fechar</button>
+    </div>
+    <div id="lista-compartilhamentos" class="lista-compartilhamentos"></div>
+  </dialog>
+
+  <footer class="compositor" id="compositor">
+    <div class="previas" id="previas"></div>
+    <div class="modo-ensino">
+      <label><input type="checkbox" id="ensinar"><span class="ensino-icone" aria-hidden="true">✦</span><span><strong>Ensinar um processo</strong><small>Ajude o agente deste departamento a aprender sua rotina</small></span></label>
+    </div>
+    <div class="linha">
+      <button class="icone" id="anexar" type="button" title="Anexar foto, print ou arquivo" aria-label="Anexar foto, print ou arquivo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg>
+      </button>
+      <button class="icone" id="microfone" type="button" title="Gravar áudio" aria-label="Gravar áudio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <textarea id="texto" rows="1" aria-label="Mensagem para a AIO" placeholder="Escreva para a AIO..."></textarea>
+      <button class="icone enviar" id="enviar" type="button" title="Enviar" aria-label="Enviar mensagem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button class="icone parar" id="parar" type="button" title="Parar" aria-label="Parar resposta" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+      </button>
+    </div>
+    <div class="dica-compositor">Enter para enviar <span>·</span> Shift + Enter para nova linha <span>·</span> Você também pode colar imagens</div>
+    <div class="status" id="status"></div>
+    <input type="file" id="arquivo" multiple hidden>
+  </footer>
+</div>
+<script src="/estatico/painel.js"></script>
+</body>
+</html>
