@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 AIO_DATA_DIR=/data
+COPY requirements-hostinger.txt .
+RUN pip install --no-cache-dir -r requirements-hostinger.txt && groupadd -g 10001 aio && useradd -m -u 10001 -g aio aio && mkdir /data && chown aio:aio /data
+COPY painel.py dados_local.py importar_claude.py APRENDIZADO.md deploy_hostinger.py ./
+COPY painel_web ./painel_web
+USER aio
+EXPOSE 5050
+CMD ["gunicorn","--bind","0.0.0.0:5050","--workers","1","--threads","8","--timeout","120","deploy_hostinger:app"]
