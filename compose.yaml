@@ -1,0 +1,16 @@
+services:
+  aio:
+    build:
+      context: ./IA/assistente-web
+      dockerfile: Dockerfile.hostinger
+    restart: unless-stopped
+    environment:
+      AIO_DATA_DIR: /data
+      AIO_ADMIN_PASSWORD: ${AIO_ADMIN_PASSWORD:?Configure no arquivo .env}
+      AIO_VAULT_KEY: ${AIO_VAULT_KEY:?Configure no arquivo .env}
+    volumes:
+      - aio_data:/data
+    ports:
+      - "127.0.0.1:5050:5050"
+volumes:
+  aio_data:
